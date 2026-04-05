@@ -1,29 +1,30 @@
-var express = require('express');
-var cors = require('./modules/util/CORS');
+const express = require('express');
+const cors = require('./modules/util/CORS');
+const bodyParser = require('body-parser');
+const morgan = require('morgan');
 
-var app = express();
+const app = express();
 
-// map .renderFile to ".html" files
+// Trust proxy for accurate IP detection (important for rate limiting)
+app.set('trust proxy', 1);
+
 app.engine('html', require('ejs').renderFile);
 
-app.configure(function(){
+// Express settings
+app.set('views', __dirname + '/views');
+app.set('view engine', 'ejs');
 
-	// Express settings
-	app.set('views', __dirname + '/views');
-	app.set('view engine', 'ejs');
+// Middleware setup
+app.use(morgan('combined'));
+app.use(express.static(__dirname + '/public'));
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(bodyParser.json());
+app.use(cors);
 
-	app.use(express.static(__dirname + '/public'));
-
-	app.use(express.bodyParser());
-
-	app.use(cors);
-
-});
-
+// Routes
 require('./routes')(app);
 
-app.listen(8080);
-console.log('Listening on port 8080');
-
-
-console.log("visit codemoji at www.codemoji.com");
+app.listen(8080, function() {
+  console.log('Listening on port 8080');
+  console.log("visit codemoji at www.codemoji.com");
+});
